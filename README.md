@@ -1,18 +1,18 @@
-# Echo-base (01-echo)
+# Echo 2.0 (AI Desktop Voice Assistant)
 
-Echo is an AI Desktop Voice Assistant built in Python that supports voice commands, system utilities, desktop automation, and web searching.
+Echo 2.0 is an intelligent, Agentic AI Desktop Voice Assistant powered by Google Gemini, local OpenAI Whisper speech recognition, and Microsoft Edge neural text-to-speech.
 
 ---
 
-## Features
+## Key Features
 
-- 🎙️ **Voice Recognition**: Powered by SpeechRecognition with Google Speech API and ambient noise calibration.
-- 🔊 **Text-to-Speech (TTS)**: Fast offline speech synthesis using `pyttsx3` with persistent engine caching.
-- 💻 **Desktop Automation**: Launch apps (Chrome, Notepad, Calculator) non-blockingly without freezing the assistant.
-- 🔍 **Web Search & Navigation**: Open YouTube, search Google with query sanitization and URL encoding.
-- 🔊 **Volume & Media Controls**: Quick system volume up, down, and mute toggles via `pyautogui`.
-- 📅 **Date & Time Queries**: Live spoken feedback for date and time.
-- ⌨️ **Dual Mode (Voice + Text CLI)**: Run via microphone or interactive text input mode (`--text`).
+- 🧠 **Gemini LLM Tool Calling**: Autonomous decision-making using the official `google-genai` SDK with native function calling.
+- 🎙️ **Local Speech-to-Text (STT)**: Powered by `openai-whisper` (cached in memory) for accurate, private offline transcription.
+- 🔊 **Neural Speech Synthesis (TTS)**: Lifelike voice synthesis powered by `edge-tts` (e.g. `en-US-GuyNeural`).
+- 💻 **Desktop Automation Tools**: Launches applications (Chrome, Notepad, Calculator) asynchronously.
+- 🔍 **Web Search & Navigation**: Google searches and YouTube navigation.
+- 🔊 **System Media Controls**: System volume up/down and mute toggling via `pyautogui`.
+- ⌨️ **Dual Mode**: Voice mode via microphone or interactive text CLI mode (`--text`).
 
 ---
 
@@ -20,73 +20,58 @@ Echo is an AI Desktop Voice Assistant built in Python that supports voice comman
 
 ```text
 Echo-base/
-├── 01-echo/
+├── 02-echo/
 │   ├── __init__.py
 │   ├── main.py        # Application entry point (Voice & Text modes)
-│   ├── commands.py    # Command parsing, routing, and execution
-│   ├── listen.py      # Audio capture & speech-to-text
-│   └── speak.py       # Speech engine and audio output
+│   ├── commands.py    # Tool registry & Gemini LLM agent routing
+│   ├── listen.py      # OpenAI Whisper audio capture & STT
+│   └── speak.py       # Edge-TTS neural speech synthesis & audio playback
 ├── tests/
-│   └── test_commands.py # Unit tests for command processing
+│   └── test_commands.py # Unit tests for Echo 2 tool registry & agent execution
+├── .env               # API keys (GEMINI_API_KEY)
 ├── requirements.txt   # Project dependencies
-└── README.md          # Project documentation
+└── README.md          # Documentation
 ```
 
 ---
 
-## Installation & Setup
+## Setup & Installation
 
-1. **Clone the repository and enter the directory**:
+1. **Activate your virtual environment**:
    ```powershell
-   cd Echo-base
-   ```
-
-2. **Set up a Python virtual environment**:
-   ```powershell
-   python -m venv venv
    .\venv\Scripts\activate
    ```
 
-3. **Install dependencies**:
+2. **Install dependencies**:
    ```powershell
    pip install -r requirements.txt
    ```
 
+3. **Configure your API Key**:
+   Create or edit `.env` in the root folder:
+   ```env
+   GEMINI_API_KEY="your-gemini-api-key-here"
+   ```
+
 ---
 
-## Running Echo
+## Running Echo 2
 
 ### 1. Voice Mode (Default)
 ```powershell
-python 01-echo/main.py
+python 02-echo/main.py
 ```
 
-### 2. Interactive Text Mode (Recommended for testing)
+### 2. Interactive Text Mode
 ```powershell
-python 01-echo/main.py --text
+python 02-echo/main.py --text
 ```
-
----
-
-## Available Commands
-
-| Command | Action |
-| :--- | :--- |
-| `open chrome` | Launches Google Chrome |
-| `open notepad` | Launches Notepad |
-| `open calculator` | Launches Windows Calculator |
-| `what is the date` / `today's date` | Speaks the current date |
-| `what is the time` / `tell me the time` | Speaks the current time |
-| `open youtube` | Opens YouTube in your browser |
-| `search for <query>` | Searches Google for the specified topic |
-| `volume up` / `volume down` / `mute` | Adjusts system audio volume |
-| `exit` / `quit` / `stop` / `bye` | Closes the assistant |
 
 ---
 
 ## Running Tests
 
-Execute the automated test suite with pytest:
+Run the test suite with pytest:
 ```powershell
-python -m pytest tests/ -v
+pytest tests/ -v
 ```

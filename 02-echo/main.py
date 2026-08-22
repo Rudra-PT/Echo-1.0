@@ -7,7 +7,7 @@ from speak import speak
 
 def run_voice_loop():
     """Runs the main assistant loop listening to voice commands."""
-    speak("Hey Rudra, how can I help you today?")
+    speak("Hey Rudra, Echo 2 is online. How can I help you today?")
 
     while True:
         try:
@@ -24,9 +24,9 @@ def run_voice_loop():
 
 def run_text_loop():
     """Runs the assistant in interactive text mode for testing and CLI usage."""
-    speak("Echo text mode activated. Type your commands below (or 'exit' to quit).")
+    speak("Echo 2 text mode activated. Type your commands below (or 'exit' to quit).")
     print("=" * 50)
-    print("Echo 1.0 (Interactive Text Mode)")
+    print("Echo 2.0 (Gemini Powered - Interactive Text Mode)")
     print("=" * 50)
 
     while True:
@@ -41,7 +41,7 @@ def run_text_loop():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Echo AI Desktop Voice Assistant")
+    parser = argparse.ArgumentParser(description="Echo 2 AI Desktop Voice Assistant")
     parser.add_argument(
         "-t", "--text",
         action="store_true",

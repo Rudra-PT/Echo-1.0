@@ -3,98 +3,97 @@ import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-# Ensure 01-echo directory is in sys.path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "01-echo")))
+# Ensure 02-echo directory is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "02-echo")))
 
 import commands
 
 
-class TestEchoCommands(unittest.TestCase):
+class TestEcho2Tools(unittest.TestCase):
 
-    def setUp(self):
-        self.speak_patcher = patch("commands.speak")
-        self.mock_speak = self.speak_patcher.start()
-
-    def tearDown(self):
-        self.speak_patcher.stop()
-
-    def test_empty_command(self):
-        self.assertFalse(commands.execute(""))
-        self.assertFalse(commands.execute("   "))
-
-    def test_date_command(self):
+    def test_get_date(self):
         with patch("datetime.datetime") as mock_dt:
-            mock_dt.now.return_value.strftime.return_value = "17 August 2026"
-            res = commands.execute("what is the date")
-            self.assertTrue(res)
-            self.mock_speak.assert_called_with("Today is 17 August 2026")
+            mock_dt.now.return_value.strftime.return_value = "22 August 2026"
+            result = commands.get_date()
+            self.assertEqual(result, "Today is 22 August 2026.")
 
-    def test_date_variations(self):
-        self.assertTrue(commands.execute("tell me the date"))
-        self.assertTrue(commands.execute("what's the date"))
-        self.assertTrue(commands.execute("today's date"))
-
-    def test_time_command(self):
+    def test_get_time(self):
         with patch("datetime.datetime") as mock_dt:
-            mock_dt.now.return_value.strftime.return_value = "07:30 PM"
-            res = commands.execute("what is the time")
-            self.assertTrue(res)
-            self.mock_speak.assert_called_with("The time is 07:30 PM")
-
-    def test_time_variations(self):
-        self.assertTrue(commands.execute("what's the time"))
-        self.assertTrue(commands.execute("tell me the time"))
+            mock_dt.now.return_value.strftime.return_value = "09:30 PM"
+            result = commands.get_time()
+            self.assertEqual(result, "The current time is 09:30 PM.")
 
     def test_open_youtube(self):
         with patch("webbrowser.open") as mock_wb:
-            res = commands.execute("open youtube")
-            self.assertTrue(res)
+            result = commands.open_youtube()
+            self.assertEqual(result, "Opened YouTube successfully.")
             mock_wb.assert_called_once_with("https://youtube.com")
 
-    def test_search_command_clean_query(self):
+    def test_search_web(self):
         with patch("webbrowser.open") as mock_wb:
-            res = commands.execute("search for artificial intelligence")
-            self.assertTrue(res)
-            mock_wb.assert_called_once_with("https://www.google.com/search?q=artificial+intelligence")
-
-    def test_search_command_special_characters(self):
-        with patch("webbrowser.open") as mock_wb:
-            res = commands.execute("search C++ & Python 100% tutorial")
-            self.assertTrue(res)
-            mock_wb.assert_called_once_with("https://www.google.com/search?q=c%2B%2B+%26+python+100%25+tutorial")
+            result = commands.search_web("Google Gemini API")
+            self.assertIn("Google Gemini API", result)
+            mock_wb.assert_called_once_with("https://www.google.com/search?q=Google+Gemini+API")
 
     def test_open_notepad(self):
-        with patch("commands.open_application", return_value=True) as mock_open:
-            res = commands.execute("open notepad")
-            self.assertTrue(res)
-            mock_open.assert_called_once_with("Notepad", ["notepad.exe"])
+        with patch("subprocess.Popen") as mock_popen:
+            result = commands.open_notepad()
+            self.assertEqual(result, "Opened Notepad successfully.")
+            mock_popen.assert_called_once_with(["notepad.exe"], shell=True)
 
     def test_open_calculator(self):
-        with patch("commands.open_application", return_value=True) as mock_open:
-            res = commands.execute("open calculator")
-            self.assertTrue(res)
-            mock_open.assert_called_once_with("Calculator", ["calc.exe"])
+        with patch("subprocess.Popen") as mock_popen:
+            result = commands.open_calculator()
+            self.assertEqual(result, "Opened Calculator successfully.")
+            mock_popen.assert_called_once_with(["calc.exe"], shell=True)
 
-    def test_volume_controls(self):
+    def test_adjust_volume(self):
         with patch("pyautogui.press") as mock_press:
-            self.assertTrue(commands.execute("volume up"))
+            res_up = commands.adjust_volume("up")
+            self.assertEqual(res_up, "System volume increased.")
             mock_press.assert_called_with("volumeup")
 
-            self.assertTrue(commands.execute("volume down"))
+            res_down = commands.adjust_volume("down")
+            self.assertEqual(res_down, "System volume decreased.")
             mock_press.assert_called_with("volumedown")
 
-            self.assertTrue(commands.execute("mute"))
+            res_mute = commands.adjust_volume("mute")
+            self.assertEqual(res_mute, "System volume muted/toggled.")
             mock_press.assert_called_with("volumemute")
 
-    def test_exit_command(self):
-        with self.assertRaises(SystemExit) as cm:
-            commands.execute("exit")
-        self.assertEqual(cm.exception.code, 0)
+    def test_exit_assistant(self):
+        result = commands.exit_assistant()
+        self.assertEqual(result, "COMMAND_EXIT_SYSTEM")
+        self.assertTrue(commands._should_exit)
 
-    def test_unrecognized_command(self):
-        res = commands.execute("play jazz music on spotify")
-        self.assertFalse(res)
-        self.mock_speak.assert_called_with("I'm not sure how to do that yet.")
+    def test_tools_registered(self):
+        self.assertIn(commands.open_chrome, commands.tools)
+        self.assertIn(commands.open_notepad, commands.tools)
+        self.assertIn(commands.open_calculator, commands.tools)
+        self.assertIn(commands.get_date, commands.tools)
+        self.assertIn(commands.get_time, commands.tools)
+        self.assertIn(commands.open_youtube, commands.tools)
+        self.assertIn(commands.search_web, commands.tools)
+        self.assertIn(commands.adjust_volume, commands.tools)
+        self.assertIn(commands.exit_assistant, commands.tools)
+
+    def test_execute_empty(self):
+        self.assertFalse(commands.execute(""))
+        self.assertFalse(commands.execute("   "))
+
+    @patch("commands.speak")
+    @patch("commands._get_chat")
+    def test_execute_with_llm(self, mock_get_chat, mock_speak):
+        mock_chat = MagicMock()
+        mock_response = MagicMock()
+        mock_response.text = "Hello Rudra! How can I help?"
+        mock_chat.send_message.return_value = mock_response
+        mock_get_chat.return_value = mock_chat
+
+        res = commands.execute("Hello Echo")
+        self.assertTrue(res)
+        mock_chat.send_message.assert_called_once_with("hello echo")
+        mock_speak.assert_called_once_with("Hello Rudra! How can I help?")
 
 
 if __name__ == "__main__":

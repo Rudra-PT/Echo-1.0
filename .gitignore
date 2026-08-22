@@ -1,3 +1,7 @@
+# Environment variables / Secrets
+.env
+.env.*
+
 # Virtual Environments
 venv/
 env/

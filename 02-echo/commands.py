@@ -1,5 +1,6 @@
 import datetime
 import os
+from pathlib import Path
 import subprocess
 import sys
 import urllib.parse
@@ -11,8 +12,12 @@ from google.genai import types
 import pyautogui
 from speak import speak
 
-# Load environment variables (e.g. GEMINI_API_KEY)
-load_dotenv()
+# Reliably load .env from root workspace directory
+env_path = Path(__file__).resolve().parent.parent / ".env"
+if env_path.exists():
+    load_dotenv(dotenv_path=env_path)
+else:
+    load_dotenv()
 
 # Allow keypress automation even if cursor is at screen boundary
 pyautogui.FAILSAFE = False
@@ -127,10 +132,12 @@ def _get_chat():
     """Initializes and returns the persistent Gemini multi-turn chat session with tools."""
     global _client, _chat
     if _chat is None:
-        api_key = os.environ.get("GEMINI_API_KEY")
+        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not api_key:
+            print("[Warning] GEMINI_API_KEY or GOOGLE_API_KEY not found in environment or .env file.")
         _client = genai.Client(api_key=api_key) if api_key else genai.Client()
         _chat = _client.chats.create(
-            model="gemini-2.5-flash",
+            model="gemini-flash-latest",
             config=types.GenerateContentConfig(
                 system_instruction=(
                     "You are Echo 2, an intelligent voice-controlled desktop assistant. "
@@ -155,6 +162,11 @@ def execute(command: str) -> bool:
     cmd = command.lower().strip()
     print(f"--- Processing: '{cmd}' ---")
 
+    # Fast offline handling for direct exit
+    if cmd in ["exit", "quit", "stop", "bye", "goodbye"]:
+        speak("Goodbye! Have a great day.")
+        sys.exit(0)
+
     try:
         chat = _get_chat()
         response = chat.send_message(cmd)
@@ -171,5 +183,5 @@ def execute(command: str) -> bool:
         return True
     except Exception as e:
         print(f"[Echo Error] LLM Routing Error: {e}")
-        speak("Sorry, I had trouble processing that with Gemini. Please check your API key.")
+        speak("Sorry, I had trouble processing that with Gemini. Please check your API key or connection.")
         return False

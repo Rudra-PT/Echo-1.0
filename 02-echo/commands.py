@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import urllib.parse
 import webbrowser
 
@@ -154,34 +155,47 @@ def _get_chat():
 
 
 def execute(command: str) -> bool:
-    """Executes a command by delegating to the Gemini LLM with native tool calling and graceful lifecycle management."""
+    """Executes a command by delegating to the Gemini LLM with retry backoff and lifecycle handling."""
     global _should_exit
-    if not command:
+    if not command or not command.strip():
         return False
 
     cmd = command.lower().strip()
     print(f"--- Processing: '{cmd}' ---")
 
-    # Fast offline handling for direct exit
-    if cmd in ["exit", "quit", "stop", "bye", "goodbye"]:
+    # Fast offline handling for direct exit & farewell phrases
+    exit_phrases = ["exit", "quit", "stop", "bye", "goodbye", "okay bye", "ok bye", "see you"]
+    if any(phrase in cmd for phrase in exit_phrases):
         speak("Goodbye! Have a great day.")
         sys.exit(0)
 
-    try:
-        chat = _get_chat()
-        response = chat.send_message(cmd)
-        if response and response.text:
-            cleaned_text = response.text.replace("COMMAND_EXIT_SYSTEM", "").strip()
-            if cleaned_text:
-                speak(cleaned_text)
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            chat = _get_chat()
+            response = chat.send_message(cmd)
+            if response and response.text:
+                cleaned_text = response.text.replace("COMMAND_EXIT_SYSTEM", "").strip()
+                if cleaned_text:
+                    speak(cleaned_text)
 
-            # Graceful exit check after network call and speech are complete
-            if "COMMAND_EXIT_SYSTEM" in response.text or _should_exit:
-                sys.exit(0)
+                # Graceful exit check after network call and speech are complete
+                if "COMMAND_EXIT_SYSTEM" in response.text or _should_exit:
+                    sys.exit(0)
 
+                return True
             return True
-        return True
-    except Exception as e:
-        print(f"[Echo Error] LLM Routing Error: {e}")
-        speak("Sorry, I had trouble processing that with Gemini. Please check your API key or connection.")
-        return False
+        except Exception as e:
+            err_str = str(e)
+            # Transient server overload (503) or rate limits (429) retry with exponential backoff
+            if any(code in err_str for code in ["503", "429", "UNAVAILABLE", "RESOURCE_EXHAUSTED"]) and attempt < max_retries - 1:
+                wait_time = 2 * (attempt + 1)
+                print(f"[Echo Warning] Gemini server busy ({'503' if '503' in err_str else '429'}). Retrying in {wait_time}s (attempt {attempt + 1}/{max_retries})...")
+                time.sleep(wait_time)
+                continue
+
+            print(f"[Echo Error] LLM Routing Error: {e}")
+            speak("Sorry, I had trouble connecting with Gemini. Please try again in a moment.")
+            return False
+
+    return False

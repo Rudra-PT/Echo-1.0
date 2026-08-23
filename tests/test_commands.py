@@ -210,6 +210,43 @@ class TestEcho2Tools(unittest.TestCase):
         mock_chat.send_message.assert_called_once_with("hello echo")
         mock_speak.assert_called_once_with("Hello Rudra! How can I help?")
 
+    @patch("commands.speak")
+    @patch("commands._get_chat")
+    @patch("commands.requests.post")
+    def test_execute_cloud_error_ollama_fallback(self, mock_requests_post, mock_get_chat, mock_speak):
+        mock_chat = MagicMock()
+        mock_chat.send_message.side_effect = Exception("429 Resource Exhausted")
+        mock_get_chat.return_value = mock_chat
+
+        mock_ollama_resp = MagicMock()
+        mock_ollama_resp.status_code = 200
+        mock_ollama_resp.json.return_value = {"response": "Hello from local Ollama fallback!"}
+        mock_requests_post.return_value = mock_ollama_resp
+
+        res = commands.execute("Hello Echo")
+        self.assertTrue(res)
+        mock_requests_post.assert_called_once_with(
+            "http://localhost:11434/api/generate",
+            json={"model": "llama3.2", "prompt": "hello echo", "stream": False},
+            timeout=30,
+        )
+        mock_speak.assert_called_once_with("Hello from local Ollama fallback!")
+
+    @patch("commands.speak")
+    @patch("commands._get_chat")
+    @patch("commands.requests.post")
+    def test_execute_both_cloud_and_ollama_fail_graceful_degradation(self, mock_requests_post, mock_get_chat, mock_speak):
+        import requests
+        mock_chat = MagicMock()
+        mock_chat.send_message.side_effect = Exception("503 Service Unavailable")
+        mock_get_chat.return_value = mock_chat
+
+        mock_requests_post.side_effect = requests.exceptions.ConnectionError("Failed to connect")
+
+        res = commands.execute("Hello Echo")
+        self.assertFalse(res)
+        mock_speak.assert_called_once_with("System offline. Both cloud and local neural networks are unreachable.")
+
 
 if __name__ == "__main__":
     unittest.main()

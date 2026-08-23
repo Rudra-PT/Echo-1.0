@@ -16,6 +16,7 @@ from google import genai
 from google.genai import types
 import psutil
 import pyautogui
+import requests
 from speak import speak
 
 # Reliably load .env from root workspace directory
@@ -461,8 +462,30 @@ def execute(command: str) -> bool:
                 time.sleep(wait_time)
                 continue
 
-            print(f"[Echo Error] LLM Routing Error: {e}")
-            speak("Sorry, I had trouble connecting with Gemini. Please try again in a moment.")
-            return False
+            # Fallback to local Ollama (llama3.2) when Gemini cloud API fails
+            print(f"[Echo Warning] Cloud API unavailable. Switching to local Ollama fallback...")
+            try:
+                ollama_payload = {
+                    "model": "llama3.2",
+                    "prompt": cmd,
+                    "stream": False,
+                }
+                ollama_response = requests.post(
+                    "http://localhost:11434/api/generate",
+                    json=ollama_payload,
+                    timeout=30,
+                )
+                if ollama_response.status_code == 200:
+                    response_text = (ollama_response.json().get("response") or "").strip()
+                    if response_text:
+                        speak(response_text)
+                        return True
+                else:
+                    raise requests.exceptions.ConnectionError(f"Ollama returned status code {ollama_response.status_code}")
+            except (requests.exceptions.ConnectionError, requests.exceptions.RequestException, Exception):
+                # Graceful degradation when both cloud and local neural models are unreachable
+                degraded_message = "System offline. Both cloud and local neural networks are unreachable."
+                speak(degraded_message)
+                return False
 
     return False

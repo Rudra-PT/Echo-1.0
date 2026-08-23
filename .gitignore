@@ -1,11 +1,21 @@
 # Environment variables / Secrets
 .env
 .env.*
+*.env
+
+# Local Vector Memory Database
+echo_memory/
 
 # Virtual Environments
 venv/
 env/
 .venv/
+
+# Node / Frontend
+node_modules/
+dist/
+frontend/dist/
+frontend/node_modules/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

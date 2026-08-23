@@ -4,8 +4,8 @@ import tempfile
 import edge_tts
 import pygame
 
-# Default natural Microsoft Edge neural voice
-VOICE = "en-US-GuyNeural"  # Alternatives: "en-US-AriaNeural", "en-GB-SoniaNeural", "en-IN-PrabhatNeural"
+# Default natural Microsoft Edge neural voice (natural, clear female tone)
+VOICE = "en-US-AvaNeural"
 
 
 async def _synthesize_and_play(text: str, voice: str = VOICE) -> None:

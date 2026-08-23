@@ -1,14 +1,18 @@
-# Echo 2.0 (AI Desktop Voice Assistant)
+# Echo (AI Desktop Voice Assistant)
 
-Echo 2.0 is an intelligent, Agentic AI Desktop Voice Assistant powered by Google Gemini, local OpenAI Whisper speech recognition, and Microsoft Edge neural text-to-speech.
+Echo is an intelligent, Agentic AI Desktop Voice Assistant powered by Google Gemini, local OpenAI Whisper speech recognition, and Microsoft Edge neural text-to-speech.
 
 ---
 
 ## Key Features
 
 - 🧠 **Gemini LLM Tool Calling**: Autonomous decision-making using the official `google-genai` SDK with native function calling.
+- 💾 **Persistent Vector Memory (ChromaDB)**: Local vector database (`./echo_memory`) for storing personal preferences, project context, and system notes across restarts (`remember_fact`, `recall_memory`).
+- ⚡ **Dynamic RAG Pipeline**: Automatically queries vector memory on incoming messages and dynamically injects relevant context into Gemini's system instructions.
+- 🛡️ **Zero-Downtime Local LLM Fallback**: Automatic failover to local Ollama (`llama3.2`) if the cloud API encounters rate limits (429), server errors (503), or network outages, with graceful degradation.
+- 👁️ **Real-Time Screen Awareness**: Fast screen capture via `pyautogui` and multimodal analysis via Gemini (`capture_and_analyze_screen`).
 - 🎙️ **Local Speech-to-Text (STT)**: Powered by `openai-whisper` (cached in memory) for accurate, private offline transcription.
-- 🔊 **Neural Speech Synthesis (TTS)**: Lifelike voice synthesis powered by `edge-tts` (e.g. `en-US-GuyNeural`).
+- 🔊 **Neural Speech Synthesis (TTS)**: Lifelike voice synthesis powered by `edge-tts` (e.g. `en-US-AvaNeural`).
 - 💻 **Desktop Automation Tools**: Launches applications (Chrome, Notepad, Calculator) asynchronously.
 - 🔍 **Web Search & Navigation**: Google searches and YouTube navigation.
 - 🔊 **System Media Controls**: System volume up/down and mute toggling via `pyautogui`.
@@ -27,7 +31,7 @@ Echo-base/
 │   ├── listen.py      # OpenAI Whisper audio capture & STT
 │   └── speak.py       # Edge-TTS neural speech synthesis & audio playback
 ├── tests/
-│   └── test_commands.py # Unit tests for Echo 2 tool registry & agent execution
+│   └── test_commands.py # Unit tests for Echo tool registry & agent execution
 ├── .env               # API keys (GEMINI_API_KEY)
 ├── requirements.txt   # Project dependencies
 └── README.md          # Documentation
@@ -55,7 +59,7 @@ Echo-base/
 
 ---
 
-## Running Echo 2
+## Running Echo
 
 ### 1. Voice Mode (Default)
 ```powershell

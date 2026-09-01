@@ -140,10 +140,10 @@ async def chat(request: ChatRequest):
 
         if response_text:
             cleaned_text = response_text.replace("COMMAND_EXIT_SYSTEM", "").strip()
-            if cleaned_text:
-                speak(cleaned_text)
-            else:
-                speak(response_text)
+            text_to_speak = cleaned_text or response_text
+            
+            # Dispatch speech synthesis asynchronously so frontend receives HTTP response immediately
+            threading.Thread(target=speak, args=(text_to_speak,), daemon=True).start()
 
             # Signal app shutdown if exit token was returned
             if "COMMAND_EXIT_SYSTEM" in response_text:

@@ -7,6 +7,13 @@ import pygame
 # Default natural Microsoft Edge neural voice (natural, clear female tone)
 VOICE = "en-US-AvaNeural"
 
+# Pre-initialize Pygame mixer on module load to eliminate device startup delay
+try:
+    if not pygame.mixer.get_init():
+        pygame.mixer.init()
+except Exception:
+    pass
+
 
 async def _synthesize_and_play(text: str, voice: str = VOICE) -> None:
     """Asynchronously generates neural audio with edge-tts and plays it via pygame."""
@@ -17,7 +24,6 @@ async def _synthesize_and_play(text: str, voice: str = VOICE) -> None:
         communicate = edge_tts.Communicate(text, voice)
         await communicate.save(temp_path)
 
-        # Initialize audio mixer if not already initialized
         if not pygame.mixer.get_init():
             pygame.mixer.init()
 

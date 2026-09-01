@@ -4,21 +4,22 @@ Echo is an intelligent, Agentic AI Desktop Voice Assistant powered by Google Gem
 
 ---
 
+# Echo (Multimodal AI Desktop Agent)
+
+Echo is an agentic, multimodal AI desktop assistant built with FastAPI, React, and Google Gemini. It features persistent local RAG memory via ChromaDB, zero-downtime offline failover to Ollama (Llama 3.2), real-time screen vision, local OpenAI Whisper transcription, and Microsoft Edge neural speech synthesis.
+
 ## Key Features
 
-- 🧠 **Gemini LLM Tool Calling**: Autonomous decision-making using the official `google-genai` SDK with native function calling.
-- 💾 **Persistent Vector Memory (ChromaDB)**: Local vector database (`./echo_memory`) for storing personal preferences, project context, and system notes across restarts (`remember_fact`, `recall_memory`).
-- ⚡ **Dynamic RAG Pipeline**: Automatically queries vector memory on incoming messages and dynamically injects relevant context into Gemini's system instructions.
-- 🛡️ **Zero-Downtime Local LLM Fallback**: Automatic failover to local Ollama (`llama3.2`) if the cloud API encounters rate limits (429), server errors (503), or network outages, with graceful degradation.
-- 👁️ **Real-Time Screen Awareness**: Fast screen capture via `pyautogui` and multimodal analysis via Gemini (`capture_and_analyze_screen`).
-- 🎙️ **Local Speech-to-Text (STT)**: Powered by `openai-whisper` (cached in memory) for accurate, private offline transcription.
-- 🔊 **Neural Speech Synthesis (TTS)**: Lifelike voice synthesis powered by `edge-tts` (e.g. `en-US-AvaNeural`).
-- 💻 **Desktop Automation Tools**: Launches applications (Chrome, Notepad, Calculator) asynchronously.
-- 🔍 **Web Search & Navigation**: Google searches and YouTube navigation.
-- 🔊 **System Media Controls**: System volume up/down and mute toggling via `pyautogui`.
-- ⌨️ **Dual Mode**: Voice mode via microphone or interactive text CLI mode (`--text`).
-
----
+- 🧠 **Gemini LLM Tool Calling:** Autonomous decision-making using the official `google-genai` SDK with native function calling.
+- 💾 **Persistent Vector Memory (ChromaDB):** Local vector database (`./echo_memory`) storing personal preferences and project context across restarts (`remember_fact`, `recall_memory`).
+- ⚡ **Dynamic RAG Pipeline:** Automatically queries vector memory on incoming messages to inject retrieved context into system instructions without hallucinations.
+- 🛡️ **Zero-Downtime Local LLM Fallback:** Automatic failover to local Ollama (`llama3.2`) if the cloud API encounters rate limits (429), server errors (503), or network outages.
+- 👁️ **Real-Time Screen Awareness:** Display capture via `pyautogui` with multimodal vision analysis via Gemini (`capture_and_analyze_screen`).
+- 🎙️ **Local Speech-to-Text (STT):** In-memory cached `openai-whisper` for private, low-latency offline transcription.
+- 🔊 **Neural Speech Synthesis (TTS):** Lifelike voice synthesis powered asynchronously by `edge-tts`.
+- ⚙️ **Universal OS Automation:** Generic system primitives to launch any installed Windows application, simulate arbitrary typing, and execute hotkey combinations.
+- 🌐 **Web Search & Media Controls:** Automated web search routing and hardware volume/media toggling.
+- 🎛️ **Multi-Interface Support:** Interact via real-time microphone voice loop, CLI terminal mode (`--text`), or the embedded React frontend widget.
 
 ## Project Structure
 
